@@ -1,139 +1,201 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Building2, User, Lock, LogIn, Eye, EyeOff } from 'lucide-react';
 
 interface LoginPageProps {
   onLogin: () => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
-  const [orgNumber, setOrgNumber] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [orgCode, setOrgCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    if (!orgNumber || !username || !password) {
-      setError('נא למלא את כל השדות');
+  const handleSubmit = async () => {
+    if (!orgCode) {
+      setError('נא להזין קוד ארגון');
       return;
     }
-
+    setError('');
     setIsLoading(true);
-
-    // Simulate login delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
+    await new Promise(resolve => setTimeout(resolve, 800));
     setIsLoading(false);
     onLogin();
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-green-50/30 to-slate-100 flex items-center justify-center p-4" dir="rtl">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+    <div className="min-h-screen flex" style={{ background: '#FAFBFC' }} dir="rtl">
+      {/* Left side - Illustration */}
+      <div
+        className="hidden lg:flex w-[56%] relative overflow-hidden"
+        style={{ background: '#F5F5F5', borderRadius: '0 12px 12px 0' }}
       >
-        {/* Logo Section */}
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-            className="inline-flex items-center justify-center bg-green-600 p-4 rounded-2xl shadow-lg shadow-green-600/30 mb-4"
-          >
-            <Sparkles className="w-8 h-8 text-white" />
-          </motion.div>
-          <h1 className="text-2xl font-black text-slate-800 mb-2">Comax SmartLabel</h1>
-          <p className="text-slate-500 text-sm">התחברות למערכת עריכת המדבקות</p>
+        {/* Green decorative circles */}
+        <div
+          className="absolute -top-20 -left-20 w-64 h-64 rounded-full"
+          style={{ background: 'rgba(96, 165, 17, 0.15)' }}
+        />
+        <div
+          className="absolute top-10 left-32 w-32 h-32 rounded-full"
+          style={{ background: 'rgba(96, 165, 17, 0.1)' }}
+        />
+
+        {/* Printer illustration */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="relative">
+            {/* Shadow */}
+            <div
+              className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[400px] h-[20px] rounded-[50%]"
+              style={{ background: '#DBDBDB', filter: 'blur(8px)' }}
+            />
+            {/* Printer SVG */}
+            <svg width="450" height="400" viewBox="0 0 450 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* Flying papers */}
+              <g transform="rotate(-15 100 80)">
+                <rect x="80" y="40" width="60" height="80" rx="2" fill="white" stroke="#E0E0E0" strokeWidth="1"/>
+                <line x1="90" y1="55" x2="130" y2="55" stroke="#E0E0E0" strokeWidth="2"/>
+                <line x1="90" y1="65" x2="125" y2="65" stroke="#E0E0E0" strokeWidth="2"/>
+                <line x1="90" y1="75" x2="120" y2="75" stroke="#E0E0E0" strokeWidth="2"/>
+              </g>
+              <g transform="rotate(5 280 60)">
+                <rect x="280" y="30" width="60" height="80" rx="2" fill="white" stroke="#E0E0E0" strokeWidth="1"/>
+                <line x1="290" y1="45" x2="330" y2="45" stroke="#E0E0E0" strokeWidth="2"/>
+                <line x1="290" y1="55" x2="325" y2="55" stroke="#E0E0E0" strokeWidth="2"/>
+                <line x1="290" y1="65" x2="320" y2="65" stroke="#E0E0E0" strokeWidth="2"/>
+              </g>
+              <g transform="rotate(-5 200 50)">
+                <rect x="180" y="20" width="55" height="70" rx="2" fill="white" stroke="#E0E0E0" strokeWidth="1"/>
+                <line x1="188" y1="35" x2="225" y2="35" stroke="#E0E0E0" strokeWidth="2"/>
+                <line x1="188" y1="45" x2="220" y2="45" stroke="#E0E0E0" strokeWidth="2"/>
+              </g>
+
+              {/* Main printer body */}
+              <rect x="75" y="140" width="300" height="180" rx="8" fill="#3F4245"/>
+              <rect x="85" y="150" width="280" height="100" rx="4" fill="#2D2F31"/>
+
+              {/* Paper tray top */}
+              <rect x="100" y="120" width="250" height="25" rx="3" fill="#4A4D50"/>
+
+              {/* Screen */}
+              <rect x="180" y="260" width="90" height="35" rx="4" fill="#4CAF50" opacity="0.8"/>
+              <rect x="185" y="265" width="80" height="25" rx="2" fill="#81C784"/>
+
+              {/* Buttons */}
+              <circle cx="140" cy="277" r="8" fill="#5A5D60"/>
+              <circle cx="160" cy="277" r="8" fill="#5A5D60"/>
+              <rect x="290" y="260" width="50" height="35" rx="4" fill="#4A4D50"/>
+              <g>
+                <rect x="295" y="265" width="18" height="10" rx="2" fill="#5A5D60"/>
+                <rect x="317" y="265" width="18" height="10" rx="2" fill="#5A5D60"/>
+                <rect x="295" y="280" width="18" height="10" rx="2" fill="#5A5D60"/>
+                <rect x="317" y="280" width="18" height="10" rx="2" fill="#5A5D60"/>
+              </g>
+
+              {/* Paper output tray */}
+              <rect x="100" y="320" width="250" height="15" rx="2" fill="#4A4D50"/>
+              <rect x="90" y="335" width="270" height="40" rx="4" fill="#3F4245"/>
+
+              {/* Paper slot */}
+              <rect x="130" y="180" width="190" height="8" rx="1" fill="#1a1a1a"/>
+            </svg>
+          </div>
         </div>
 
-        {/* Login Card */}
+        {/* Bottom info */}
+        <div
+          className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-8"
+          style={{ fontFamily: 'Open Sans', fontSize: '14px', color: '#414141' }}
+        >
+          <span>MAC 20:41:53:9E:FF</span>
+          <span>Vresion: 5.1.0.4</span>
+        </div>
+      </div>
+
+      {/* Right side - Login form */}
+      <div className="flex-1 flex items-center justify-center p-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-8 border border-slate-100"
+          className="w-full max-w-[358px] text-center"
         >
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Organization Number */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 mb-2">מספר ארגון</label>
-              <div className="relative">
-                <Building2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input
-                  type="text"
-                  value={orgNumber}
-                  onChange={(e) => setOrgNumber(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pr-12 pl-4 text-slate-700 font-medium outline-none focus:border-green-500 focus:bg-white transition-all"
-                  placeholder="הזן מספר ארגון"
-                  data-testid="org-number-input"
-                />
-              </div>
-            </div>
+          {/* COMAX Logo */}
+          <div className="mb-12">
+            <svg width="222" height="90" viewBox="0 0 222 90" className="mx-auto">
+              {/* COMAX text */}
+              <text x="111" y="40" textAnchor="middle" style={{
+                fontFamily: 'Arial Black, sans-serif',
+                fontSize: '42px',
+                fontWeight: 900,
+                fill: '#60A511'
+              }}>
+                C
+                <tspan style={{ fill: '#60A511' }}>O</tspan>
+                MAX
+              </text>
+              {/* Circle in O */}
+              <circle cx="85" cy="28" r="6" fill="none" stroke="#60A511" strokeWidth="3"/>
+              {/* Mobile Print Server text */}
+              <text x="111" y="70" textAnchor="middle" style={{
+                fontFamily: 'Open Sans, sans-serif',
+                fontSize: '16px',
+                fontWeight: 700,
+                fill: '#646464'
+              }}>
+                Mobile Print Server
+              </text>
+            </svg>
+          </div>
 
-            {/* Username */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 mb-2">שם משתמש</label>
-              <div className="relative">
-                <User className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pr-12 pl-4 text-slate-700 font-medium outline-none focus:border-green-500 focus:bg-white transition-all"
-                  placeholder="הזן שם משתמש"
-                  data-testid="username-input"
-                />
-              </div>
-            </div>
+          {/* Welcome text */}
+          <h1
+            className="mb-4"
+            style={{
+              fontFamily: 'Open Sans',
+              fontWeight: 700,
+              fontSize: '60px',
+              lineHeight: '82px',
+              color: '#4A4A4A'
+            }}
+          >
+            ברוכים הבאים
+          </h1>
 
-            {/* Password */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 mb-2">סיסמה</label>
-              <div className="relative">
-                <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pr-12 pl-12 text-slate-700 font-medium outline-none focus:border-green-500 focus:bg-white transition-all"
-                  placeholder="הזן סיסמה"
-                  data-testid="password-input"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
-              </div>
-            </div>
+          <p
+            className="mb-8"
+            style={{
+              fontFamily: 'Open Sans',
+              fontSize: '16px',
+              color: '#838383'
+            }}
+          >
+            נא הקלד קוד ארגון כדי להמשיך
+          </p>
 
-            {/* Error Message */}
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-rose-50 border border-rose-200 text-rose-600 text-sm font-medium rounded-xl p-3 text-center"
-              >
-                {error}
-              </motion.div>
-            )}
+          {/* Error message */}
+          {error && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mb-4 p-3 rounded text-sm"
+              style={{ background: '#FEE2E2', color: '#DC2626' }}
+            >
+              {error}
+            </motion.div>
+          )}
 
-            {/* Submit Button */}
+          {/* Input and button */}
+          <div className="flex gap-2" dir="ltr">
             <button
-              type="submit"
+              onClick={handleSubmit}
               disabled={isLoading}
-              className="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-green-600/30 flex items-center justify-center gap-2"
-              data-testid="login-button"
+              className="h-[41px] px-6 font-bold text-white transition-all hover:opacity-90 disabled:opacity-70 flex items-center justify-center"
+              style={{
+                background: '#60A511',
+                borderRadius: '4px',
+                fontFamily: 'Open Sans',
+                fontSize: '14px',
+                minWidth: '82px'
+              }}
+              data-testid="org-submit-button"
             >
               {isLoading ? (
                 <motion.div
@@ -142,20 +204,36 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                   className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                 />
               ) : (
-                <>
-                  <LogIn className="w-5 h-5" />
-                  התחברות
-                </>
+                'אישור'
               )}
             </button>
-          </form>
+            <div className="flex-1 relative">
+              <input
+                type="text"
+                value={orgCode}
+                onChange={(e) => setOrgCode(e.target.value)}
+                placeholder="הקלד קוד ארגון"
+                className="w-full h-[41px] px-4 text-right outline-none"
+                style={{
+                  background: '#FFFFFF',
+                  border: '1px solid #308525',
+                  borderRadius: '4px',
+                  fontFamily: 'Open Sans',
+                  fontSize: '14px',
+                  color: '#414141'
+                }}
+                data-testid="org-number-input"
+                onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+              />
+              {/* Separator line */}
+              <div
+                className="absolute left-12 top-1/2 -translate-y-1/2 w-[1px] h-[19px]"
+                style={{ background: '#5E5E5E' }}
+              />
+            </div>
+          </div>
         </motion.div>
-
-        {/* Footer */}
-        <p className="text-center text-slate-400 text-xs mt-6">
-          Comax SmartLabel &copy; 2025
-        </p>
-      </motion.div>
+      </div>
     </div>
   );
 };

@@ -1,7 +1,15 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(npx playwright install:*)",
+      "WebFetch(domain:www.figma.com)",
+      "Bash(timeout /t 5 /nobreak)",
+      "Bash(npm run dev:*)",
+      "Bash(tasklist:*)",
+      "Bash(findstr:*)",
+      "Bash(curl:*)",
+      "Bash(git add:*)"
     ]
   }
 }

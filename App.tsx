@@ -1,22 +1,20 @@
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { 
-  Plus, 
+import {
+  Plus,
   Minus,
-  Type, 
-  Barcode as BarcodeIcon, 
-  Trash2, 
-  Printer, 
+  Type,
+  Barcode as BarcodeIcon,
+  Trash2,
+  Printer,
   ChevronRight,
-  ChevronLeft, 
+  ChevronLeft,
   AlignRight,
   AlignCenter,
   AlignLeft,
   Image as ImageIcon,
   Eye,
   X,
-  Sparkles,
-  Database,
   RotateCcw,
   ZoomIn,
   ZoomOut,
@@ -27,37 +25,40 @@ import {
   Files,
   Check,
   Palette,
-  Type as TypeIcon,
-  Layout,
   Square,
   Circle,
-  RectangleHorizontal,
   Shapes,
   QrCode as QrCodeIcon,
   LogOut,
   Save,
-  Maximize2,
   ChevronDown,
-  Moon,
-  Sun,
-  Languages,
-  Accessibility,
-  UserCircle,
-  Upload,
-  Layers,
+  Settings,
+  History,
   Minus as LineIcon,
   Calendar,
   RefreshCw,
   Code,
   Copy,
-  Download,
-  Eraser,
-  History
+  Download
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StickerElement, StickerConfig, ElementType } from './types';
 import { Barcode } from './components/Barcode';
 import { QRCode } from './components/QRCode';
+
+// Figma Colors
+const COLORS_FIGMA = {
+  primary: '#60A511',
+  primaryDark: '#308525',
+  background: '#FAFBFC',
+  cardBg: '#F5F5F5',
+  sectionBg: '#F8F8F8',
+  text: '#4A4A4A',
+  textLight: '#838383',
+  textMuted: '#414141',
+  border: '#E5E5E5',
+  white: '#FFFFFF',
+};
 
 const INITIAL_CONFIG: StickerConfig = {
   width: 400,
@@ -96,10 +97,7 @@ const App: React.FC<AppProps> = ({ onLogout, onGoToHistory }) => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isCodeModalOpen, setIsCodeModalOpen] = useState(false);
   const [sizePreset, setSizePreset] = useState<SizePreset>('10x10');
-  
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const [language, setLanguage] = useState<'he' | 'en'>('he');
 
   const [zoom, setZoom] = useState(1.0);
   const [panOffset, setPanOffset] = useState({ x: 0, y: -40 });
@@ -110,25 +108,19 @@ const App: React.FC<AppProps> = ({ onLogout, onGoToHistory }) => {
 
   const editingElement = useMemo(() => elements.find(el => el.id === selectedId), [elements, selectedId]);
 
-  // Mouse wheel zoom and pan logic
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
     const handleWheel = (e: WheelEvent) => {
-      // If Ctrl is pressed, zoom
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const delta = e.deltaY > 0 ? -0.1 : 0.1;
         setZoom(prev => Math.min(4.0, Math.max(0.1, prev + delta)));
-      } 
-      // If Shift is pressed, pan horizontally
-      else if (e.shiftKey) {
+      } else if (e.shiftKey) {
         e.preventDefault();
         setPanOffset(prev => ({ ...prev, x: prev.x - e.deltaY }));
-      }
-      // Otherwise, pan vertically
-      else {
+      } else {
         e.preventDefault();
         setPanOffset(prev => ({ ...prev, y: prev.y - e.deltaY }));
       }
@@ -138,7 +130,6 @@ const App: React.FC<AppProps> = ({ onLogout, onGoToHistory }) => {
     return () => viewport.removeEventListener('wheel', handleWheel);
   }, []);
 
-  // Close profile on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
@@ -173,7 +164,7 @@ const App: React.FC<AppProps> = ({ onLogout, onGoToHistory }) => {
       background-color: ${config.backgroundColor};
       overflow: hidden;
       border: 1px solid #ddd;
-      font-family: 'Assistant', sans-serif;
+      font-family: 'Open Sans', sans-serif;
       direction: rtl;
     `;
 
@@ -221,7 +212,7 @@ const App: React.FC<AppProps> = ({ onLogout, onGoToHistory }) => {
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
   <style>
     body { margin: 0; padding: 20px; display: flex; justify-content: center; background: #f0f0f0; }
     .sticker-container { ${stickerStyles.replace(/\s+/g, ' ').trim()} }
@@ -252,7 +243,6 @@ ${elementsHTML}
     alert('הקוד הועתק לקליפבורד!');
   };
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
@@ -274,9 +264,9 @@ ${elementsHTML}
   const addElement = (type: ElementType, x: number, y: number, initialContent?: string, fieldKey?: string, shapeType: 'rect' | 'circle' | 'line' = 'rect') => {
     const width = type === 'barcode' ? 180 : type === 'image' ? 120 : type === 'qr' ? 80 : type === 'shape' ? (shapeType === 'line' ? 200 : 80) : 250;
     const height = type === 'barcode' ? 80 : type === 'image' ? 120 : type === 'qr' ? 80 : type === 'shape' ? (shapeType === 'line' ? 2 : 80) : 50;
-    
+
     const defaultParams = fieldKey ? AVAILABLE_PARAMETERS.find(p => p.key === fieldKey) : null;
-    
+
     let sampleValue = defaultParams?.sampleValue || '';
     if (fieldKey === 'currentDate' && !sampleValue) {
       sampleValue = getTodayDate();
@@ -294,7 +284,7 @@ ${elementsHTML}
       content: initialContent || (type === 'barcode' ? '7290000000000' : type === 'qr' ? 'https://comax.co.il' : 'טקסט חדש'),
       sampleValue,
       fontSize: 18,
-      fontFamily: 'Assistant',
+      fontFamily: 'Open Sans',
       color: '#000000',
       backgroundColor: type === 'shape' && shapeType !== 'line' ? 'transparent' : 'transparent',
       borderColor: type === 'shape' ? '#000000' : 'transparent',
@@ -345,7 +335,7 @@ ${elementsHTML}
     const onMouseMove = (moveEvent: MouseEvent) => {
       const dx = (moveEvent.clientX - startX) / zoom;
       const dy = (moveEvent.clientY - startY) / zoom;
-      
+
       let newW = startW;
       let newH = startH;
       let newX = startPosX;
@@ -446,7 +436,7 @@ ${elementsHTML}
           <div
             key={el.id}
             onMouseDown={(e) => { if(!isPreview) { setSelectedId(el.id); handleDrag(e, el); } }}
-            className={`absolute select-none cursor-move ${isSelected ? 'ring-2 ring-green-500 z-50' : 'z-10'}`}
+            className={`absolute select-none cursor-move`}
             style={{
               left: el.x,
               top: el.y,
@@ -454,9 +444,9 @@ ${elementsHTML}
               height: el.height,
               color: el.color,
               backgroundColor: el.backgroundColor,
-              borderColor: el.borderColor,
-              borderWidth: el.borderWidth,
-              borderStyle: el.borderWidth ? 'solid' : 'none',
+              borderColor: isSelected ? COLORS_FIGMA.primary : el.borderColor,
+              borderWidth: isSelected ? 2 : el.borderWidth,
+              borderStyle: isSelected || el.borderWidth ? 'solid' : 'none',
               borderRadius: el.type === 'shape' && el.shapeType === 'circle' ? '50%' : '0px',
               textAlign: el.textAlign,
               fontSize: `${el.fontSize}px`,
@@ -465,6 +455,7 @@ ${elementsHTML}
               display: 'flex',
               alignItems: 'center',
               justifyContent: el.textAlign === 'center' ? 'center' : el.textAlign === 'right' ? 'flex-start' : 'flex-end',
+              zIndex: isSelected ? 50 : 10,
             }}
           >
             {el.type === 'barcode' ? (
@@ -485,7 +476,7 @@ ${elementsHTML}
                   <div
                     key={h}
                     onMouseDown={(e) => handleResize(e, el, h)}
-                    className={`absolute w-2.5 h-2.5 bg-white border border-green-500 z-[60] hover:scale-125 transition-transform
+                    className={`absolute w-2.5 h-2.5 bg-white z-[60] hover:scale-125 transition-transform
                       ${h === 'n' ? 'top-0 left-1/2 -translate-x-1/2 cursor-ns-resize' : ''}
                       ${h === 's' ? 'bottom-0 left-1/2 -translate-x-1/2 cursor-ns-resize' : ''}
                       ${h === 'e' ? 'top-1/2 right-0 -translate-y-1/2 cursor-ew-resize' : ''}
@@ -495,6 +486,7 @@ ${elementsHTML}
                       ${h === 'sw' ? 'bottom-0 left-0 -translate-x-1/2 translate-y-1/2 cursor-nesw-resize' : ''}
                       ${h === 'se' ? 'bottom-0 right-0 translate-x-1/2 translate-y-1/2 cursor-nwse-resize' : ''}
                     `}
+                    style={{ border: `2px solid ${COLORS_FIGMA.primary}` }}
                   />
                 ))}
               </>
@@ -506,28 +498,51 @@ ${elementsHTML}
   );
 
   return (
-    <div className={`flex h-screen overflow-hidden font-['Assistant'] transition-colors duration-300 ${isDarkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#f1f5f9] text-slate-900'}`} dir="rtl">
+    <div className="flex h-screen overflow-hidden" style={{ background: COLORS_FIGMA.background, fontFamily: 'Open Sans, sans-serif' }} dir="rtl">
       <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
 
-      <aside className={`bg-white border-l border-slate-200 flex flex-col transition-all duration-300 no-print shadow-xl z-20 ${isSidebarOpen ? 'w-80' : 'w-0 overflow-hidden'} dark:bg-slate-900 dark:border-slate-800`}>
-        <div className="p-6 flex-1 overflow-y-auto scrollbar-hide">
+      {/* Sidebar */}
+      <aside
+        className={`flex flex-col transition-all duration-300 no-print shadow-xl z-20 ${isSidebarOpen ? 'w-80' : 'w-0 overflow-hidden'}`}
+        style={{ background: COLORS_FIGMA.white, borderLeft: `1px solid ${COLORS_FIGMA.border}` }}
+      >
+        <div className="p-6 flex-1 overflow-y-auto">
+          {/* Logo */}
           <div className="flex items-center gap-3 mb-8">
-            <div className="bg-green-600 p-2 rounded-xl shadow-lg"><Sparkles className="w-5 h-5 text-white" /></div>
-            <h1 className="text-lg font-black tracking-tight dark:text-white">Comax SmartLabel</h1>
+            <div className="p-2 rounded-xl shadow-lg" style={{ background: COLORS_FIGMA.primary }}>
+              <Printer className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold" style={{ color: COLORS_FIGMA.text }}>COMAX</h1>
+              <span className="text-xs" style={{ color: COLORS_FIGMA.textLight }}>עורך מדבקות</span>
+            </div>
           </div>
+
           <div className="space-y-6">
-            <section>
-              <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">גודל מדבקה (ס״מ)</h2>
-              <div className="grid grid-cols-2 gap-2 mb-3">
+            {/* Sticker Size */}
+            <section className="p-4 rounded-lg" style={{ background: COLORS_FIGMA.sectionBg }}>
+              <h2 className="text-xs font-bold uppercase tracking-widest mb-4" style={{ color: COLORS_FIGMA.textLight }}>גודל מדבקה (ס״מ)</h2>
+              <div className="grid grid-cols-2 gap-2">
                 {['10x10', '10x15'].map((id) => (
-                  <button key={id} onClick={() => handlePresetChange(id as SizePreset)} className={`p-3 rounded-xl transition-all border text-xs font-bold ${sizePreset === id ? 'bg-green-600 border-green-600 text-white shadow-md' : 'bg-white border-slate-100 hover:border-green-400 text-slate-600 dark:bg-slate-800 dark:border-slate-700'}`}>
+                  <button
+                    key={id}
+                    onClick={() => handlePresetChange(id as SizePreset)}
+                    className="p-3 rounded-lg transition-all text-sm font-bold"
+                    style={{
+                      background: sizePreset === id ? COLORS_FIGMA.primary : COLORS_FIGMA.white,
+                      color: sizePreset === id ? COLORS_FIGMA.white : COLORS_FIGMA.text,
+                      border: `1px solid ${sizePreset === id ? COLORS_FIGMA.primary : COLORS_FIGMA.border}`,
+                    }}
+                  >
                     {id.replace('x', ' × ')} ס״מ
                   </button>
                 ))}
               </div>
             </section>
-            <section>
-              <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">הוספה מהירה</h2>
+
+            {/* Quick Add */}
+            <section className="p-4 rounded-lg" style={{ background: COLORS_FIGMA.sectionBg }}>
+              <h2 className="text-xs font-bold uppercase tracking-widest mb-4" style={{ color: COLORS_FIGMA.textLight }}>הוספה מהירה</h2>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { id: 'text', icon: Type, label: 'טקסט' },
@@ -537,315 +552,385 @@ ${elementsHTML}
                   { id: 'shape', icon: Shapes, label: 'צורות' },
                   { id: 'date', icon: Calendar, label: 'תאריך' }
                 ].map((item) => (
-                  <button key={item.id} onClick={() => {
-                    if (item.id === 'image') {
-                      fileInputRef.current?.click();
-                    } else if (item.id === 'date') {
-                      addElement('dynamic', config.width/2, config.height/2, 'תאריך: ', 'currentDate');
-                    } else {
-                      addElement(item.id as any, config.width/2, config.height/2, undefined, undefined, item.id === 'shape' ? 'rect' : 'rect');
-                    }
-                  }} className="flex flex-col items-center p-3 bg-white hover:bg-slate-50 border border-slate-100 rounded-xl transition-all group shadow-sm dark:bg-slate-800 dark:border-slate-700">
-                    <item.icon className="w-5 h-5 text-slate-400 group-hover:text-green-600 mb-1" />
-                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{item.label}</span>
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      if (item.id === 'image') fileInputRef.current?.click();
+                      else if (item.id === 'date') addElement('dynamic', config.width/2, config.height/2, 'תאריך: ', 'currentDate');
+                      else addElement(item.id as any, config.width/2, config.height/2, undefined, undefined, item.id === 'shape' ? 'rect' : 'rect');
+                    }}
+                    className="flex flex-col items-center p-3 rounded-lg transition-all group"
+                    style={{ background: COLORS_FIGMA.white, border: `1px solid ${COLORS_FIGMA.border}` }}
+                  >
+                    <item.icon className="w-5 h-5 mb-1 transition-colors" style={{ color: COLORS_FIGMA.textLight }} />
+                    <span className="text-xs font-bold" style={{ color: COLORS_FIGMA.text }}>{item.label}</span>
                   </button>
                 ))}
               </div>
             </section>
-            <section>
-              <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">פרמטרים</h2>
+
+            {/* Parameters */}
+            <section className="p-4 rounded-lg" style={{ background: COLORS_FIGMA.sectionBg }}>
+              <h2 className="text-xs font-bold uppercase tracking-widest mb-4" style={{ color: COLORS_FIGMA.textLight }}>פרמטרים</h2>
               <div className="grid grid-cols-2 gap-2">
                 {AVAILABLE_PARAMETERS.map(p => (
-                  <button key={p.key} onClick={() => addElement('dynamic', config.width/2, config.height/2, p.defaultTitle, p.key)} className="flex flex-col items-center p-3 bg-white hover:bg-slate-50 border border-slate-100 rounded-xl transition-all group shadow-sm dark:bg-slate-800 dark:border-slate-700">
-                    <p.icon className="w-5 h-5 text-slate-400 group-hover:text-green-600 mb-1" />
-                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300 text-center">{p.label}</span>
+                  <button
+                    key={p.key}
+                    onClick={() => addElement('dynamic', config.width/2, config.height/2, p.defaultTitle, p.key)}
+                    className="flex flex-col items-center p-3 rounded-lg transition-all"
+                    style={{ background: COLORS_FIGMA.white, border: `1px solid ${COLORS_FIGMA.border}` }}
+                  >
+                    <p.icon className="w-5 h-5 mb-1" style={{ color: COLORS_FIGMA.textLight }} />
+                    <span className="text-xs font-bold text-center" style={{ color: COLORS_FIGMA.text }}>{p.label}</span>
                   </button>
                 ))}
               </div>
             </section>
-            
-            <div className="h-px bg-slate-100 dark:bg-slate-800 my-4" />
 
+            {/* Actions */}
             <section>
-              <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">פעולות</h2>
-              <button 
-                onClick={resetSticker} 
-                className="w-full flex items-center justify-center gap-2 p-3 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 rounded-xl transition-all font-bold text-xs"
+              <button
+                onClick={resetSticker}
+                className="w-full flex items-center justify-center gap-2 p-3 rounded-lg transition-all font-bold text-sm"
+                style={{ background: '#FEE2E2', color: '#DC2626', border: '1px solid #FECACA' }}
               >
                 <Trash2 className="w-4 h-4" />
                 איפוס וניקוי המדבקה
               </button>
-              <p className="mt-2 text-[10px] text-slate-400 text-center font-medium leading-relaxed">
-                רמז: Ctrl + גלגלת העכבר לשינוי זום <br />
-                Shift + גלגלת להזזה אופקית
-              </p>
             </section>
           </div>
         </div>
+
+        {/* Footer info */}
+        <div className="p-4 text-center text-xs" style={{ color: COLORS_FIGMA.textLight, borderTop: `1px solid ${COLORS_FIGMA.border}` }}>
+          MAC 20:41:53:9E:FF • Version: 5.1.0.4
+        </div>
       </aside>
 
+      {/* Main Content */}
       <main className="flex-1 flex flex-col relative overflow-hidden">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-40 no-print shadow-sm dark:bg-slate-900 dark:border-slate-800">
+        {/* Green Header */}
+        <header className="h-[50px] flex items-center justify-between px-6 no-print" style={{ background: COLORS_FIGMA.primary }}>
           <div className="flex items-center gap-4">
-            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-slate-50 rounded-lg text-slate-400 dark:hover:bg-slate-800">
-              {isSidebarOpen ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="p-2 rounded hover:bg-white/10 transition-all"
+            >
+              {isSidebarOpen ? <ChevronRight className="w-5 h-5 text-white" /> : <ChevronLeft className="w-5 h-5 text-white" />}
             </button>
-            <span className="text-sm font-bold text-slate-800 dark:text-white">COMAX SmartLabel Editor</span>
+            <button onClick={onGoToHistory} className="p-2 rounded hover:bg-white/10 transition-all">
+              <History className="w-5 h-5 text-white" />
+            </button>
           </div>
-          
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5 bg-slate-50 p-1 rounded-2xl border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
-              <button onClick={() => setIsPreviewOpen(true)} className="p-2.5 text-slate-400 hover:text-green-600 hover:bg-white rounded-xl transition-all shadow-sm" title="תצוגה מקדימה"><Eye className="w-5 h-5" /></button>
-              <button onClick={() => setIsCodeModalOpen(true)} className="p-2.5 text-slate-400 hover:text-indigo-600 hover:bg-white rounded-xl transition-all shadow-sm" title="צפה בקוד HTML"><Code className="w-5 h-5" /></button>
-              <button onClick={() => window.print()} className="p-2.5 text-slate-400 hover:text-green-600 hover:bg-white rounded-xl transition-all shadow-sm" title="הדפסה"><Printer className="w-5 h-5" /></button>
-              <button onClick={resetSticker} className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-white rounded-xl transition-all shadow-sm" title="איפוס מדבקה"><RefreshCw className="w-5 h-5" /></button>
-              <button onClick={() => alert('נשמר!')} className="p-2.5 text-slate-400 hover:text-green-600 hover:bg-white rounded-xl transition-all shadow-sm" title="שמירה"><Save className="w-5 h-5" /></button>
+
+          <div className="flex items-center gap-3">
+            <span className="text-white font-bold text-lg" style={{ fontFamily: 'Arial Black, sans-serif' }}>COMAX</span>
+            <span className="text-white/80 text-sm">Mobile Print Server</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 bg-white/10 p-1 rounded-lg">
+              <button onClick={() => setIsPreviewOpen(true)} className="p-2 text-white hover:bg-white/10 rounded transition-all" title="תצוגה מקדימה">
+                <Eye className="w-4 h-4" />
+              </button>
+              <button onClick={() => setIsCodeModalOpen(true)} className="p-2 text-white hover:bg-white/10 rounded transition-all" title="קוד HTML">
+                <Code className="w-4 h-4" />
+              </button>
+              <button onClick={() => window.print()} className="p-2 text-white hover:bg-white/10 rounded transition-all" title="הדפסה">
+                <Printer className="w-4 h-4" />
+              </button>
+              <button onClick={downloadHTML} className="p-2 text-white hover:bg-white/10 rounded transition-all" title="שמירת HTML">
+                <Save className="w-4 h-4" />
+              </button>
             </div>
 
             <div className="relative" ref={profileRef}>
-               <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-2 p-1.5 bg-white border border-slate-200 rounded-full hover:shadow-md transition-all dark:bg-slate-800 dark:border-slate-700 shadow-sm">
-                  <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 font-bold text-xs border border-green-100">
-                    <UserCircle className="w-6 h-6" />
-                  </div>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
-               </button>
-               <AnimatePresence>
-                 {isProfileOpen && (
-                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="absolute left-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-[100] dark:bg-slate-900 dark:border-slate-800">
-                     <div className="p-4 bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
-                        <span className="block font-bold text-slate-800 dark:text-white">משתמש קומקס</span>
-                        <span className="text-[10px] text-slate-400">ניהול מערכת</span>
-                     </div>
-                     <div className="p-2">
-                        <button onClick={() => { setIsDarkMode(!isDarkMode); document.documentElement.classList.toggle('dark'); }} className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm font-bold text-slate-600 dark:text-slate-300">
-                           <div className="flex items-center gap-3">{isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />} מצב כהה</div>
-                           <div className={`w-8 h-4 rounded-full transition-all relative ${isDarkMode ? 'bg-green-600' : 'bg-slate-200'}`} />
-                        </button>
-                        <button onClick={() => setLanguage(l => l === 'he' ? 'en' : 'he')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm font-bold text-slate-600 dark:text-slate-300"><Languages className="w-4 h-4" /> שפה ({language === 'he' ? 'HEB' : 'ENG'})</button>
-                        <button onClick={() => { setIsProfileOpen(false); onGoToHistory?.(); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm font-bold text-slate-600 dark:text-slate-300" data-testid="history-button"><History className="w-4 h-4" /> היסטוריית הדפסות</button>
-                        <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
-                        <button onClick={() => onLogout?.()} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-all text-sm font-bold text-rose-500" data-testid="logout-button"><LogOut className="w-4 h-4" /> התנתקות</button>
-                     </div>
-                   </motion.div>
-                 )}
-               </AnimatePresence>
+              <button
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+                className="flex items-center gap-2 p-1.5 bg-white/10 rounded-full hover:bg-white/20 transition-all"
+              >
+                <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-bold">
+                  U
+                </div>
+                <ChevronDown className={`w-3.5 h-3.5 text-white transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              <AnimatePresence>
+                {isProfileOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute left-0 mt-2 w-56 rounded-lg shadow-xl overflow-hidden z-[100]"
+                    style={{ background: COLORS_FIGMA.white, border: `1px solid ${COLORS_FIGMA.border}` }}
+                  >
+                    <div className="p-3" style={{ background: COLORS_FIGMA.sectionBg, borderBottom: `1px solid ${COLORS_FIGMA.border}` }}>
+                      <span className="block font-bold" style={{ color: COLORS_FIGMA.text }}>משתמש קומקס</span>
+                      <span className="text-xs" style={{ color: COLORS_FIGMA.textLight }}>ניהול מערכת</span>
+                    </div>
+                    <div className="p-2">
+                      <button
+                        onClick={() => { setIsProfileOpen(false); onGoToHistory?.(); }}
+                        className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-all text-sm font-medium"
+                        style={{ color: COLORS_FIGMA.text }}
+                      >
+                        <History className="w-4 h-4" /> היסטוריית הדפסות
+                      </button>
+                      <button
+                        onClick={() => { setIsProfileOpen(false); }}
+                        className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-all text-sm font-medium"
+                        style={{ color: COLORS_FIGMA.text }}
+                      >
+                        <Settings className="w-4 h-4" /> הגדרות
+                      </button>
+                      <div className="h-px my-1" style={{ background: COLORS_FIGMA.border }} />
+                      <button
+                        onClick={() => onLogout?.()}
+                        className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-red-50 transition-all text-sm font-medium text-red-600"
+                      >
+                        <LogOut className="w-4 h-4" /> התנתקות
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
 
-        <div ref={viewportRef} className={`flex-1 relative pattern-dots overflow-hidden cursor-default transition-colors duration-300 ${isDarkMode ? 'dark-pattern' : ''}`}>
+        {/* Canvas Area */}
+        <div
+          ref={viewportRef}
+          className="flex-1 relative overflow-hidden cursor-default"
+          style={{ background: `repeating-conic-gradient(${COLORS_FIGMA.border} 0% 25%, ${COLORS_FIGMA.background} 0% 50%) 50% / 20px 20px` }}
+        >
           <div className="absolute inset-0 flex items-center justify-center" style={{ transform: `translate(${panOffset.x}px, ${panOffset.y}px)` }}>
-              {renderStickerContent(false)}
+            {renderStickerContent(false)}
           </div>
         </div>
 
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 no-print w-full max-w-[95%] px-4 z-50 pointer-events-none">
+        {/* Bottom Toolbar */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 no-print w-full max-w-[95%] px-4 z-50 pointer-events-none">
           <AnimatePresence mode="wait">
             {!editingElement ? (
-              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white shadow-xl border border-slate-200 px-10 py-5 rounded-full flex items-center justify-between pointer-events-auto dark:bg-slate-900 dark:border-slate-800">
-                <div className="flex gap-10">
-                  <div className="text-center"><span className="block text-[10px] text-slate-300 font-bold uppercase">גובה</span><span className="font-bold text-slate-800 dark:text-white">{Math.round(config.height)}px</span></div>
-                  <div className="text-center"><span className="block text-[10px] text-slate-300 font-bold uppercase">רוחב</span><span className="font-bold text-slate-800 dark:text-white">{Math.round(config.width)}px</span></div>
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                className="shadow-xl px-8 py-4 rounded-full flex items-center justify-between pointer-events-auto"
+                style={{ background: COLORS_FIGMA.white, border: `1px solid ${COLORS_FIGMA.border}` }}
+              >
+                <div className="flex gap-8">
+                  <div className="text-center">
+                    <span className="block text-[10px] font-bold uppercase" style={{ color: COLORS_FIGMA.textLight }}>גובה</span>
+                    <span className="font-bold" style={{ color: COLORS_FIGMA.text }}>{Math.round(config.height)}px</span>
+                  </div>
+                  <div className="text-center">
+                    <span className="block text-[10px] font-bold uppercase" style={{ color: COLORS_FIGMA.textLight }}>רוחב</span>
+                    <span className="font-bold" style={{ color: COLORS_FIGMA.text }}>{Math.round(config.width)}px</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 p-1 rounded-full dark:bg-slate-800 dark:border-slate-700">
-                   <button onClick={fitToScreen} className="p-2 hover:bg-white rounded-full transition-all text-slate-400 hover:text-green-600" title="התאם למסך"><Maximize className="w-4 h-4" /></button>
-                   <button onClick={() => {setZoom(1.0); setPanOffset({ x: 0, y: -40 });}} className="p-2 hover:bg-white rounded-full transition-all text-slate-400 hover:text-green-600" title="איפוס מבט"><RotateCcw className="w-4 h-4" /></button>
-                   <div className="w-px h-5 bg-slate-200 mx-1" />
-                   <button onClick={() => setZoom(z => Math.max(0.1, z - 0.1))} className="p-2 hover:bg-white rounded-full transition-all text-slate-400"><ZoomOut className="w-4 h-4" /></button>
-                   <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 min-w-[40px] text-center" title="Ctrl+גלגלת לזום">{Math.round(zoom * 100)}%</span>
-                   <button onClick={() => setZoom(z => Math.min(4.0, z + 0.1))} className="p-2 hover:bg-white rounded-full transition-all text-slate-400"><ZoomIn className="w-4 h-4" /></button>
+                <div className="flex items-center gap-1 p-1 rounded-full" style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}` }}>
+                  <button onClick={fitToScreen} className="p-2 rounded-full transition-all hover:bg-white" title="התאם למסך">
+                    <Maximize className="w-4 h-4" style={{ color: COLORS_FIGMA.textLight }} />
+                  </button>
+                  <button onClick={() => {setZoom(1.0); setPanOffset({ x: 0, y: -40 });}} className="p-2 rounded-full transition-all hover:bg-white" title="איפוס">
+                    <RotateCcw className="w-4 h-4" style={{ color: COLORS_FIGMA.textLight }} />
+                  </button>
+                  <div className="w-px h-5 mx-1" style={{ background: COLORS_FIGMA.border }} />
+                  <button onClick={() => setZoom(z => Math.max(0.1, z - 0.1))} className="p-2 rounded-full transition-all hover:bg-white">
+                    <ZoomOut className="w-4 h-4" style={{ color: COLORS_FIGMA.textLight }} />
+                  </button>
+                  <span className="text-xs font-bold min-w-[40px] text-center" style={{ color: COLORS_FIGMA.text }}>{Math.round(zoom * 100)}%</span>
+                  <button onClick={() => setZoom(z => Math.min(4.0, z + 0.1))} className="p-2 rounded-full transition-all hover:bg-white">
+                    <ZoomIn className="w-4 h-4" style={{ color: COLORS_FIGMA.textLight }} />
+                  </button>
                 </div>
-                <div className="text-[10px] font-black text-green-600 uppercase tracking-widest">{sizePreset === 'custom' ? 'CUSTOM' : sizePreset}</div>
+                <div className="text-xs font-bold uppercase tracking-widest" style={{ color: COLORS_FIGMA.primary }}>{sizePreset}</div>
               </motion.div>
             ) : (
-              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white shadow-2xl border border-slate-200 px-6 py-4 rounded-full flex items-center justify-between gap-6 pointer-events-auto text-slate-800 dark:bg-slate-900 dark:border-slate-800">
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                className="shadow-xl px-6 py-4 rounded-full flex items-center justify-between gap-4 pointer-events-auto"
+                style={{ background: COLORS_FIGMA.white, border: `1px solid ${COLORS_FIGMA.border}` }}
+              >
                 <div className="flex-1 flex gap-3 items-center">
-                   {(editingElement.type === 'text' || editingElement.type === 'qr') && (
-                     <input 
-                      type="text" 
-                      value={editingElement.content} 
-                      onChange={(e) => updateElement(editingElement.id, { content: e.target.value })} 
-                      className="flex-1 bg-slate-50 border border-slate-200 rounded-full px-5 py-2 text-sm font-bold text-slate-700 outline-none focus:bg-white dark:bg-slate-800 dark:text-white" 
+                  {(editingElement.type === 'text' || editingElement.type === 'qr') && (
+                    <input
+                      type="text"
+                      value={editingElement.content}
+                      onChange={(e) => updateElement(editingElement.id, { content: e.target.value })}
+                      className="flex-1 rounded-full px-5 py-2 text-sm font-medium outline-none"
+                      style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}`, color: COLORS_FIGMA.text }}
                       placeholder="ערוך תוכן..."
                     />
-                   )}
-                   {editingElement.type === 'dynamic' && (
-                     <div className="flex-1 flex gap-2 items-center">
-                        <div className="flex-1">
-                          <span className="block text-[8px] text-slate-400 font-bold mb-0.5 px-3">כותרת השדה:</span>
-                          <input 
-                            type="text" 
-                            value={editingElement.content} 
-                            onChange={(e) => updateElement(editingElement.id, { content: e.target.value })} 
-                            className="w-full bg-slate-50 border border-slate-200 rounded-full px-5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:bg-white dark:bg-slate-800 dark:text-white" 
-                            placeholder="כותרת (למשל: שם לקוח:)"
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <span className="block text-[8px] text-slate-400 font-bold mb-0.5 px-3">ערך לדוגמה:</span>
-                          <input 
-                            type="text" 
-                            value={editingElement.sampleValue} 
-                            onChange={(e) => updateElement(editingElement.id, { sampleValue: e.target.value })} 
-                            className="w-full bg-slate-50 border border-slate-200 rounded-full px-5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:bg-white dark:bg-slate-800 dark:text-white" 
-                            placeholder="דוגמה (למשל: ישראל ישראלי)"
-                          />
-                        </div>
-                     </div>
-                   )}
-                   {editingElement.type === 'barcode' && (
-                     <div className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                        <span className="text-[10px] font-black text-slate-400 uppercase whitespace-nowrap ml-2">בחר עיצוב ברקוד:</span>
-                        {[
-                          { id: 'standard', label: 'סטנדרטי' },
-                          { id: 'dense', label: 'דחוס' },
-                          { id: 'wide', label: 'רחב' },
-                          { id: 'minimal', label: 'ללא טקסט' }
-                        ].map((s) => (
-                          <button 
-                            key={s.id} 
-                            onClick={() => updateElement(editingElement.id, { barcodeStyle: s.id as any })}
-                            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap border ${editingElement.barcodeStyle === s.id ? 'bg-green-600 border-green-600 text-white shadow-md' : 'bg-white border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700'}`}
-                          >
-                            {s.label}
-                          </button>
+                  )}
+                  {editingElement.type === 'dynamic' && (
+                    <div className="flex-1 flex gap-2 items-center">
+                      <input
+                        type="text"
+                        value={editingElement.content}
+                        onChange={(e) => updateElement(editingElement.id, { content: e.target.value })}
+                        className="flex-1 rounded-full px-4 py-1.5 text-xs font-medium outline-none"
+                        style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}`, color: COLORS_FIGMA.text }}
+                        placeholder="כותרת"
+                      />
+                      <input
+                        type="text"
+                        value={editingElement.sampleValue}
+                        onChange={(e) => updateElement(editingElement.id, { sampleValue: e.target.value })}
+                        className="flex-1 rounded-full px-4 py-1.5 text-xs font-medium outline-none"
+                        style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}`, color: COLORS_FIGMA.text }}
+                        placeholder="ערך לדוגמה"
+                      />
+                    </div>
+                  )}
+                  {editingElement.type === 'barcode' && (
+                    <div className="flex-1 flex items-center gap-2 overflow-x-auto py-1">
+                      {[
+                        { id: 'standard', label: 'סטנדרטי' },
+                        { id: 'dense', label: 'דחוס' },
+                        { id: 'wide', label: 'רחב' },
+                        { id: 'minimal', label: 'ללא טקסט' }
+                      ].map((s) => (
+                        <button
+                          key={s.id}
+                          onClick={() => updateElement(editingElement.id, { barcodeStyle: s.id as any })}
+                          className="px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap"
+                          style={{
+                            background: editingElement.barcodeStyle === s.id ? COLORS_FIGMA.primary : COLORS_FIGMA.white,
+                            color: editingElement.barcodeStyle === s.id ? COLORS_FIGMA.white : COLORS_FIGMA.text,
+                            border: `1px solid ${editingElement.barcodeStyle === s.id ? COLORS_FIGMA.primary : COLORS_FIGMA.border}`,
+                          }}
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {editingElement.type === 'shape' && (
+                    <div className="flex-1 flex items-center gap-3 overflow-x-auto py-1">
+                      <div className="flex items-center gap-1 p-1 rounded-full" style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}` }}>
+                        <button onClick={() => updateElement(editingElement.id, { shapeType: 'rect', borderWidth: 2, height: Math.max(80, editingElement.height) })} className={`p-2 rounded-full`} style={{ background: editingElement.shapeType === 'rect' ? COLORS_FIGMA.white : 'transparent', color: editingElement.shapeType === 'rect' ? COLORS_FIGMA.primary : COLORS_FIGMA.textLight }}><Square className="w-4 h-4" /></button>
+                        <button onClick={() => updateElement(editingElement.id, { shapeType: 'circle', borderWidth: 2, height: Math.max(80, editingElement.height) })} className={`p-2 rounded-full`} style={{ background: editingElement.shapeType === 'circle' ? COLORS_FIGMA.white : 'transparent', color: editingElement.shapeType === 'circle' ? COLORS_FIGMA.primary : COLORS_FIGMA.textLight }}><Circle className="w-4 h-4" /></button>
+                        <button onClick={() => updateElement(editingElement.id, { shapeType: 'line', borderWidth: 0, height: 2 })} className={`p-2 rounded-full`} style={{ background: editingElement.shapeType === 'line' ? COLORS_FIGMA.white : 'transparent', color: editingElement.shapeType === 'line' ? COLORS_FIGMA.primary : COLORS_FIGMA.textLight }}><LineIcon className="w-4 h-4" /></button>
+                      </div>
+                      <div className="flex items-center gap-1.5 p-2 rounded-full overflow-x-auto" style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}` }}>
+                        <Palette className="w-4 h-4 mr-1" style={{ color: COLORS_FIGMA.textLight }} />
+                        {COLORS.map(c => (
+                          <button key={c} onClick={() => updateElement(editingElement.id, { borderColor: c })} className={`w-5 h-5 rounded-full flex-shrink-0 transition-transform hover:scale-110`} style={{ backgroundColor: c, border: editingElement.borderColor === c ? `2px solid ${COLORS_FIGMA.primary}` : '1px solid rgba(0,0,0,0.1)' }} />
                         ))}
-                     </div>
-                   )}
-                   {editingElement.type === 'shape' && (
-                     <div className="flex-1 flex items-center gap-4 overflow-x-auto no-scrollbar py-1">
-                        <div className="flex items-center gap-1.5 p-1 bg-slate-50 border border-slate-200 rounded-full dark:bg-slate-800">
-                           <button onClick={() => updateElement(editingElement.id, { shapeType: 'rect', borderWidth: 2, height: Math.max(80, editingElement.height) })} className={`p-2 rounded-full ${editingElement.shapeType === 'rect' ? 'bg-white shadow-sm text-green-600' : 'text-slate-400'}`} title="מלבן"><Square className="w-4 h-4" /></button>
-                           <button onClick={() => updateElement(editingElement.id, { shapeType: 'circle', borderWidth: 2, height: Math.max(80, editingElement.height) })} className={`p-2 rounded-full ${editingElement.shapeType === 'circle' ? 'bg-white shadow-sm text-green-600' : 'text-slate-400'}`} title="עיגול"><Circle className="w-4 h-4" /></button>
-                           <button onClick={() => updateElement(editingElement.id, { shapeType: 'line', borderWidth: 0, height: 2 })} className={`p-2 rounded-full ${editingElement.shapeType === 'line' ? 'bg-white shadow-sm text-green-600' : 'text-slate-400'}`} title="קו"><LineIcon className="w-4 h-4" /></button>
-                        </div>
-                        <div className="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-full dark:bg-slate-800">
-                          <span className="text-[10px] font-bold text-slate-400 mr-1">מסגרת:</span>
-                          <Minus 
-                            className="w-3 h-3 text-slate-400 cursor-pointer" 
-                            onClick={() => {
-                              if (editingElement.shapeType === 'line') {
-                                updateElement(editingElement.id, { height: Math.max(1, (editingElement.height || 0) - 1) });
-                              } else {
-                                updateElement(editingElement.id, { borderWidth: Math.max(0, (editingElement.borderWidth || 0) - 1) });
-                              }
-                            }} 
-                          />
-                          <span className="text-xs font-bold min-w-[15px] text-center dark:text-white">
-                            {editingElement.shapeType === 'line' ? Math.round(editingElement.height) : editingElement.borderWidth}
-                          </span>
-                          <Plus 
-                            className="w-3 h-3 text-slate-400 cursor-pointer" 
-                            onClick={() => {
-                              if (editingElement.shapeType === 'line') {
-                                updateElement(editingElement.id, { height: (editingElement.height || 0) + 1 });
-                              } else {
-                                updateElement(editingElement.id, { borderWidth: (editingElement.borderWidth || 0) + 1 });
-                              }
-                            }} 
-                          />
-                        </div>
-                        <div className="flex items-center gap-1.5 p-2 bg-slate-50 border border-slate-200 rounded-full dark:bg-slate-800 overflow-x-auto max-w-[180px]">
-                           <Palette className="w-4 h-4 text-slate-400 mr-1" />
-                           {COLORS.map(c => (
-                             <button key={c} onClick={() => updateElement(editingElement.id, { borderColor: c })} className={`w-5 h-5 rounded-full border border-white/20 flex-shrink-0 transition-transform hover:scale-110 ${editingElement.borderColor === c ? 'ring-2 ring-green-400 ring-offset-1 ring-offset-slate-50' : ''}`} style={{ backgroundColor: c }} />
-                           ))}
-                        </div>
-                     </div>
-                   )}
-                   {(editingElement.type === 'text' || editingElement.type === 'dynamic') && (
-                     <>
-                      <div className="flex items-center gap-1.5 p-1 bg-slate-50 border border-slate-200 rounded-full dark:bg-slate-800">
-                          <button onClick={() => updateElement(editingElement.id, { textAlign: 'right' })} className={`p-2 rounded-full ${editingElement.textAlign === 'right' ? 'bg-white shadow-sm text-green-600' : 'text-slate-400'}`}><AlignRight className="w-4 h-4" /></button>
-                          <button onClick={() => updateElement(editingElement.id, { textAlign: 'center' })} className={`p-2 rounded-full ${editingElement.textAlign === 'center' ? 'bg-white shadow-sm text-green-600' : 'text-slate-400'}`}><AlignCenter className="w-4 h-4" /></button>
-                          <button onClick={() => updateElement(editingElement.id, { textAlign: 'left' })} className={`p-2 rounded-full ${editingElement.textAlign === 'left' ? 'bg-white shadow-sm text-green-600' : 'text-slate-400'}`}><AlignLeft className="w-4 h-4" /></button>
                       </div>
-                      <div className="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-full dark:bg-slate-800">
-                          <Minus className="w-3 h-3 text-slate-400 cursor-pointer hover:text-green-600" onClick={() => updateElement(editingElement.id, { fontSize: Math.max(8, editingElement.fontSize - 1) })} />
-                          <span className="text-xs font-bold min-w-[20px] text-center dark:text-white">{editingElement.fontSize}</span>
-                          <Plus className="w-3 h-3 text-slate-400 cursor-pointer hover:text-green-600" onClick={() => updateElement(editingElement.id, { fontSize: editingElement.fontSize + 1 })} />
+                    </div>
+                  )}
+                  {(editingElement.type === 'text' || editingElement.type === 'dynamic') && (
+                    <>
+                      <div className="flex items-center gap-1 p-1 rounded-full" style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}` }}>
+                        <button onClick={() => updateElement(editingElement.id, { textAlign: 'right' })} className={`p-2 rounded-full`} style={{ background: editingElement.textAlign === 'right' ? COLORS_FIGMA.white : 'transparent', color: editingElement.textAlign === 'right' ? COLORS_FIGMA.primary : COLORS_FIGMA.textLight }}><AlignRight className="w-4 h-4" /></button>
+                        <button onClick={() => updateElement(editingElement.id, { textAlign: 'center' })} className={`p-2 rounded-full`} style={{ background: editingElement.textAlign === 'center' ? COLORS_FIGMA.white : 'transparent', color: editingElement.textAlign === 'center' ? COLORS_FIGMA.primary : COLORS_FIGMA.textLight }}><AlignCenter className="w-4 h-4" /></button>
+                        <button onClick={() => updateElement(editingElement.id, { textAlign: 'left' })} className={`p-2 rounded-full`} style={{ background: editingElement.textAlign === 'left' ? COLORS_FIGMA.white : 'transparent', color: editingElement.textAlign === 'left' ? COLORS_FIGMA.primary : COLORS_FIGMA.textLight }}><AlignLeft className="w-4 h-4" /></button>
                       </div>
-                     </>
-                   )}
+                      <div className="flex items-center gap-2 p-2 rounded-full" style={{ background: COLORS_FIGMA.sectionBg, border: `1px solid ${COLORS_FIGMA.border}` }}>
+                        <Minus className="w-3 h-3 cursor-pointer" style={{ color: COLORS_FIGMA.textLight }} onClick={() => updateElement(editingElement.id, { fontSize: Math.max(8, editingElement.fontSize - 1) })} />
+                        <span className="text-xs font-bold min-w-[20px] text-center" style={{ color: COLORS_FIGMA.text }}>{editingElement.fontSize}</span>
+                        <Plus className="w-3 h-3 cursor-pointer" style={{ color: COLORS_FIGMA.textLight }} onClick={() => updateElement(editingElement.id, { fontSize: editingElement.fontSize + 1 })} />
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => deleteElement(editingElement.id)} className="p-3 text-slate-400 hover:text-rose-500 rounded-full transition-colors"><Trash2 className="w-5 h-5" /></button>
-                  <button onClick={() => setSelectedId(null)} className="bg-green-600 hover:bg-green-700 text-white p-3 rounded-full transition-all shadow-lg pointer-events-auto"><Check className="w-5 h-5" /></button>
+                  <button onClick={() => deleteElement(editingElement.id)} className="p-3 rounded-full transition-colors hover:bg-red-50 text-red-500">
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={() => setSelectedId(null)}
+                    className="p-3 rounded-full transition-all shadow-lg text-white"
+                    style={{ background: COLORS_FIGMA.primary }}
+                  >
+                    <Check className="w-5 h-5" />
+                  </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
+        {/* Preview Modal */}
         <AnimatePresence>
           {isPreviewOpen && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[100] flex items-center justify-center p-8 bg-slate-900/40 backdrop-blur-md no-print" onClick={() => setIsPreviewOpen(false)}>
-              <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden dark:bg-slate-900" onClick={e => e.stopPropagation()}>
-                <div className="p-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <h2 className="text-2xl font-black text-slate-800 dark:text-white">תצוגה מקדימה</h2>
-                  <button onClick={() => setIsPreviewOpen(false)} className="p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-full"><X className="w-6 h-6" /></button>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center p-8 bg-black/40 backdrop-blur-sm no-print" onClick={() => setIsPreviewOpen(false)}>
+              <motion.div
+                initial={{ scale: 0.9 }}
+                animate={{ scale: 1 }}
+                className="rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+                style={{ background: COLORS_FIGMA.white }}
+                onClick={e => e.stopPropagation()}
+              >
+                <div className="p-6 flex items-center justify-between" style={{ borderBottom: `1px solid ${COLORS_FIGMA.border}` }}>
+                  <h2 className="text-xl font-bold" style={{ color: COLORS_FIGMA.text }}>תצוגה מקדימה</h2>
+                  <button onClick={() => setIsPreviewOpen(false)} className="p-2 rounded-full hover:bg-gray-100"><X className="w-5 h-5" /></button>
                 </div>
-                <div className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-950 p-16 flex items-center justify-center">
-                   {renderStickerContent(true)}
+                <div className="flex-1 overflow-auto p-12 flex items-center justify-center" style={{ background: COLORS_FIGMA.sectionBg }}>
+                  {renderStickerContent(true)}
                 </div>
-                <div className="p-8 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-4">
-                  <button onClick={() => setIsPreviewOpen(false)} className="px-8 py-3 text-sm font-bold text-slate-400">חזור</button>
-                  <button onClick={() => { setIsPreviewOpen(false); window.print(); }} className="px-12 py-4 bg-green-600 text-white rounded-full font-black shadow-xl hover:bg-green-700 transition-all flex items-center gap-3">
-                    <Printer className="w-5 h-5" /> הדפס מדבקה
+                <div className="p-6 flex items-center justify-end gap-3" style={{ borderTop: `1px solid ${COLORS_FIGMA.border}` }}>
+                  <button onClick={() => setIsPreviewOpen(false)} className="px-6 py-2 text-sm font-medium" style={{ color: COLORS_FIGMA.textLight }}>סגור</button>
+                  <button
+                    onClick={() => { setIsPreviewOpen(false); window.print(); }}
+                    className="px-8 py-3 rounded-lg font-bold text-white flex items-center gap-2"
+                    style={{ background: COLORS_FIGMA.primary }}
+                  >
+                    <Printer className="w-4 h-4" /> הדפס מדבקה
                   </button>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
 
+        {/* Code Modal */}
         <AnimatePresence>
           {isCodeModalOpen && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[100] flex items-center justify-center p-8 bg-slate-900/40 backdrop-blur-md no-print" onClick={() => setIsCodeModalOpen(false)}>
-              <div className="bg-[#1e1e1e] rounded-[2rem] shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-white/10" onClick={e => e.stopPropagation()}>
-                <div className="p-8 border-b border-white/5 flex items-center justify-between bg-[#252525]">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center p-8 bg-black/40 backdrop-blur-sm no-print" onClick={() => setIsCodeModalOpen(false)}>
+              <motion.div
+                initial={{ scale: 0.9 }}
+                animate={{ scale: 1 }}
+                className="bg-[#1e1e1e] rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden"
+                onClick={e => e.stopPropagation()}
+              >
+                <div className="p-6 flex items-center justify-between bg-[#252525]" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="bg-indigo-600 p-2 rounded-lg"><Code className="w-5 h-5 text-white" /></div>
-                    <h2 className="text-xl font-black text-white">ייצוא קוד HTML</h2>
+                    <div className="p-2 rounded-lg" style={{ background: COLORS_FIGMA.primary }}><Code className="w-5 h-5 text-white" /></div>
+                    <h2 className="text-lg font-bold text-white">ייצוא קוד HTML</h2>
                   </div>
-                  <button onClick={() => setIsCodeModalOpen(false)} className="p-2 hover:bg-white/5 rounded-full text-white/40"><X className="w-6 h-6" /></button>
+                  <button onClick={() => setIsCodeModalOpen(false)} className="p-2 rounded-full hover:bg-white/10 text-white/50"><X className="w-5 h-5" /></button>
                 </div>
-                <div className="flex-1 overflow-auto p-0 relative group">
-                  <pre className="p-8 text-indigo-300 font-mono text-sm leading-relaxed selection:bg-indigo-500/30">
-                    <code>{generateHTML()}</code>
-                  </pre>
-                  <div className="absolute top-6 left-6 flex items-center gap-2">
-                    <button onClick={copyToClipboard} className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl transition-all text-xs font-bold border border-white/10 shadow-lg">
-                      <Copy className="w-3.5 h-3.5" /> העתק קוד
+                <div className="flex-1 overflow-auto relative">
+                  <pre className="p-6 text-green-400 font-mono text-sm"><code>{generateHTML()}</code></pre>
+                  <div className="absolute top-4 left-4 flex items-center gap-2">
+                    <button onClick={copyToClipboard} className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-medium">
+                      <Copy className="w-3.5 h-3.5" /> העתק
                     </button>
-                    <button onClick={downloadHTML} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-all text-xs font-bold shadow-lg shadow-indigo-500/20">
-                      <Download className="w-3.5 h-3.5" /> הורד קובץ
+                    <button onClick={downloadHTML} className="flex items-center gap-2 px-4 py-2 text-white rounded-lg text-xs font-medium" style={{ background: COLORS_FIGMA.primary }}>
+                      <Download className="w-3.5 h-3.5" /> הורד
                     </button>
                   </div>
                 </div>
-                <div className="p-6 bg-[#252525] border-t border-white/5 flex items-center justify-between">
-                  <span className="text-xs text-white/30 font-medium">הקוד כולל עיצוב Inline תואם למרבית המדפסות והמערכות הדיגיטליות.</span>
-                  <button onClick={() => setIsCodeModalOpen(false)} className="px-8 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl font-bold text-sm transition-all border border-white/10">סגור</button>
-                </div>
-              </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
       </main>
 
       <style>{`
-        .pattern-dots { background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 20px 20px; }
-        .dark-pattern { background-image: radial-gradient(#1e293b 1px, transparent 1px); }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
         @media print {
           .no-print { display: none !important; }
           body { background: white !important; }
         }
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-          -webkit-appearance: none; 
-          margin: 0; 
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
         }
         pre { white-space: pre-wrap; word-wrap: break-word; }
       `}</style>

@@ -1,181 +1,186 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ChevronLeft,
-  ChevronRight,
-  History,
-  ArrowRight,
-  Printer,
-  Calendar,
-  Hash,
-  User,
-  Download,
-  Trash2
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Settings, History, Edit3 } from 'lucide-react';
+import { Footer } from './Footer';
 
 interface PrintHistoryPageProps {
-  onBack: () => void;
+  onSettingsClick: () => void;
+  onBackClick: () => void;
+  onStickerEditorClick: () => void;
 }
 
-// Generate 20 dummy printed stickers
-const generateDummyStickers = () => {
-  const customers = ['ישראל ישראלי', 'דוד כהן', 'שרה לוי', 'משה פרץ', 'רחל אברהם', 'יעקב גולן'];
-  const products = ['חולצה לבנה', 'מכנסי ג\'ינס', 'שמלת ערב', 'חליפה שחורה', 'סריג צמר', 'מעיל חורף'];
-
+// Generate dummy documents
+const generateDummyDocuments = () => {
   return Array.from({ length: 20 }, (_, i) => ({
-    id: `sticker-${i + 1}`,
-    orderNumber: `ORD-2025-${String(1000 + i).padStart(4, '0')}`,
-    customerName: customers[i % customers.length],
-    product: products[i % products.length],
-    date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toLocaleDateString('he-IL'),
-    copies: Math.floor(Math.random() * 10) + 1,
-    size: i % 2 === 0 ? '10x10' : '10x15',
+    id: `doc-${i + 1}`,
+    title: 'זימון לביקורת שומה מספר 4',
+    subtitle: 'הגדרון: זימון לדיון בשומות לשנים 2021-2022',
+    department: 'מחלקת שומה 3',
+    office: 'משרד פקיד שומה תל אביב',
+    date: `${12 + (i % 20)} באפריל, 2024`,
+    caseNumber: `11200984${i}`,
+    recipient: 'א.א. שיפוצים כלליים',
+    address: 'ההסתדרות 45, חולון',
   }));
 };
 
-const dummyStickers = generateDummyStickers();
+const documents = generateDummyDocuments();
 
-export const PrintHistoryPage: React.FC<PrintHistoryPageProps> = ({ onBack }) => {
+export const PrintHistoryPage: React.FC<PrintHistoryPageProps> = ({ onSettingsClick, onBackClick, onStickerEditorClick }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : dummyStickers.length - 1));
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : documents.length - 1));
   };
 
   const goToNext = () => {
-    setCurrentIndex((prev) => (prev < dummyStickers.length - 1 ? prev + 1 : 0));
+    setCurrentIndex((prev) => (prev < documents.length - 1 ? prev + 1 : 0));
   };
 
-  const getVisibleStickers = () => {
+  const getVisibleDocuments = () => {
     const items = [];
-    for (let i = -2; i <= 2; i++) {
+    for (let i = -1; i <= 1; i++) {
       let index = currentIndex + i;
-      if (index < 0) index = dummyStickers.length + index;
-      if (index >= dummyStickers.length) index = index - dummyStickers.length;
-      items.push({ sticker: dummyStickers[index], position: i });
+      if (index < 0) index = documents.length + index;
+      if (index >= documents.length) index = index - documents.length;
+      items.push({ doc: documents[index], position: i });
     }
     return items;
   };
 
-  const currentSticker = dummyStickers[currentIndex];
+  const currentDoc = documents[currentIndex];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col" style={{ background: '#FAFBFC' }} dir="rtl">
       {/* Header */}
-      <header className="bg-slate-800/50 backdrop-blur-md border-b border-slate-700 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={onBack}
-              className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
-              data-testid="back-button"
-            >
-              <ArrowRight className="w-5 h-5" />
-              חזרה לעורך
-            </button>
-          </div>
-          <div className="flex items-center gap-3">
-            <History className="w-5 h-5 text-green-500" />
-            <h1 className="text-xl font-bold text-white">היסטוריית הדפסות</h1>
-          </div>
-          <div className="text-slate-400 text-sm">
-            {currentIndex + 1} / {dummyStickers.length}
-          </div>
+      <header className="h-[50px] flex items-center justify-between px-6" style={{ background: '#60A511' }}>
+        <div className="flex items-center gap-4">
+          <button onClick={onSettingsClick} className="p-2 rounded hover:bg-white/10 transition-all">
+            <Settings className="w-5 h-5 text-white" />
+          </button>
+          <button className="p-2 rounded bg-white/20 transition-all">
+            <History className="w-5 h-5 text-white" />
+          </button>
+          <button type="button" onClick={() => { console.log('Edit clicked!'); onStickerEditorClick(); }} className="p-2 rounded hover:bg-white/10 transition-all">
+            <Edit3 className="w-5 h-5 text-white" />
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-white font-bold text-lg" style={{ fontFamily: 'Arial Black' }}>COMAX</span>
+          <span className="text-white/80 text-sm">Mobile Print Server</span>
         </div>
       </header>
 
-      {/* Carousel Section */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+      {/* Main content */}
+      <main className="flex-1 flex flex-col items-center justify-center p-8 relative overflow-hidden">
         {/* Carousel */}
-        <div className="relative w-full max-w-6xl h-[500px] flex items-center justify-center">
-          {/* Navigation Buttons */}
+        <div className="relative w-full max-w-6xl flex items-center justify-center" style={{ height: '600px' }}>
+          {/* Previous button */}
           <button
             onClick={goToPrevious}
-            className="absolute right-0 z-50 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white p-4 rounded-full transition-all shadow-lg"
+            className="absolute right-4 z-50 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-all"
+            style={{ border: '1px solid #E5E5E5' }}
             data-testid="carousel-prev"
           >
-            <ChevronRight className="w-6 h-6" />
+            <ChevronRight className="w-6 h-6 text-gray-600" />
           </button>
 
+          {/* Next button */}
           <button
             onClick={goToNext}
-            className="absolute left-0 z-50 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white p-4 rounded-full transition-all shadow-lg"
+            className="absolute left-4 z-50 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-all"
+            style={{ border: '1px solid #E5E5E5' }}
             data-testid="carousel-next"
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="w-6 h-6 text-gray-600" />
           </button>
 
-          {/* Sticker Cards */}
+          {/* Documents */}
           <div className="relative w-full h-full flex items-center justify-center">
             <AnimatePresence mode="popLayout">
-              {getVisibleStickers().map(({ sticker, position }) => {
+              {getVisibleDocuments().map(({ doc, position }) => {
                 const isCenter = position === 0;
-                const absPosition = Math.abs(position);
+                const offset = position * 350;
+                const scale = isCenter ? 1 : 0.85;
+                const blur = isCenter ? 0 : 4;
+                const opacity = isCenter ? 1 : 0.7;
+                const zIndex = isCenter ? 10 : 5;
 
                 return (
                   <motion.div
-                    key={`${sticker.id}-${position}`}
+                    key={`${doc.id}-${position}`}
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{
-                      opacity: isCenter ? 1 : 0.5 - absPosition * 0.15,
-                      scale: isCenter ? 1 : 0.8 - absPosition * 0.1,
-                      x: position * 280,
-                      zIndex: 10 - absPosition,
-                      filter: isCenter ? 'blur(0px)' : `blur(${absPosition * 3}px)`,
+                      opacity,
+                      scale,
+                      x: offset,
+                      filter: `blur(${blur}px)`,
+                      zIndex,
                     }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                     className="absolute cursor-pointer"
-                    onClick={() => !isCenter && setCurrentIndex(dummyStickers.indexOf(sticker))}
+                    onClick={() => !isCenter && setCurrentIndex(documents.indexOf(doc))}
                     data-testid={isCenter ? 'carousel-center-item' : 'carousel-side-item'}
                   >
-                    {/* Sticker Card */}
+                    {/* Document card */}
                     <div
-                      className={`bg-white rounded-2xl shadow-2xl overflow-hidden transition-all ${
-                        isCenter ? 'ring-4 ring-green-500/50' : ''
-                      }`}
+                      className="bg-white rounded-lg shadow-xl overflow-hidden"
                       style={{
-                        width: sticker.size === '10x10' ? 280 : 280,
-                        height: sticker.size === '10x10' ? 280 : 380,
+                        width: '380px',
+                        height: '520px',
+                        border: isCenter ? '2px solid #60A511' : '1px solid #E5E5E5',
                       }}
                     >
-                      {/* Sticker Content */}
-                      <div className="p-6 h-full flex flex-col">
+                      {/* Document content */}
+                      <div className="p-6 h-full flex flex-col" style={{ fontFamily: 'Open Sans', fontSize: '11px' }}>
                         {/* Header */}
-                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                          <span className="text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-lg">
-                            {sticker.size} ס״מ
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">
-                            {sticker.date}
-                          </span>
-                        </div>
-
-                        {/* Order Info */}
-                        <div className="flex-1 space-y-3">
-                          <div className="flex items-center gap-2">
-                            <Hash className="w-4 h-4 text-slate-400" />
-                            <span className="text-sm font-bold text-slate-700">{sticker.orderNumber}</span>
+                        <div className="flex justify-between items-start mb-4">
+                          <div className="text-right">
+                            <div className="font-bold text-sm" style={{ color: '#4A4A4A' }}>{doc.department}</div>
+                            <div className="text-gray-500 text-xs">{doc.office}</div>
+                            <div className="text-gray-400 text-xs mt-1">{doc.date}</div>
+                            <div className="text-gray-400 text-xs">מספר תיק: {doc.caseNumber}</div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <User className="w-4 h-4 text-slate-400" />
-                            <span className="text-sm text-slate-600">{sticker.customerName}</span>
-                          </div>
-                          <div className="text-sm text-slate-500 bg-slate-50 p-3 rounded-xl">
-                            {sticker.product}
-                          </div>
-                        </div>
-
-                        {/* Barcode Placeholder */}
-                        <div className="mt-4 pt-3 border-t border-slate-100">
-                          <div className="h-12 bg-gradient-to-r from-slate-800 via-slate-600 to-slate-800 rounded-lg flex items-end justify-center pb-1">
-                            <span className="text-[10px] text-white font-mono">{sticker.orderNumber}</span>
+                            <span className="text-xs text-gray-500">רשות המסים בישראל</span>
+                            <div className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center bg-gray-50">
+                              <span className="text-[8px] text-gray-400">לוגו</span>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Copies */}
-                        <div className="mt-3 text-center text-xs text-slate-400">
-                          הודפס {sticker.copies} עותקים
+                        {/* Recipient */}
+                        <div className="mb-4 text-right">
+                          <div className="font-bold text-xs mb-1">לכבוד</div>
+                          <div className="text-xs">{doc.recipient}</div>
+                          <div className="text-xs text-gray-500">{doc.address}</div>
+                        </div>
+
+                        <div className="font-bold text-xs mb-3">א.נ.</div>
+
+                        {/* Title */}
+                        <div className="bg-gray-50 rounded p-3 mb-3">
+                          <div className="font-bold text-center text-sm" style={{ color: '#4A4A4A' }}>
+                            {doc.title}
+                          </div>
+                          <div className="text-center text-xs text-gray-500 mt-1">
+                            {doc.subtitle}
+                          </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 text-xs text-gray-600 space-y-2">
+                          <p>1. הינך מוזמן לדיון במשרדינו בתאריך 15/05/2024 בשעה 10:00.</p>
+                          <p>2. נא להצטייד בפנקסי החשבונות, דוחות רווח והפסד וכל מסמך רלוונטי אחר.</p>
+                          <p>3. ניתן לראות מייצג על ידי רואה חשבון או יועץ מס מוסמך לכך.</p>
+                        </div>
+
+                        {/* Signature */}
+                        <div className="mt-4 text-right border-t pt-4">
+                          <div className="font-bold text-xs">בכבוד רב,</div>
+                          <div className="text-xs mt-1 font-bold">אבינדר פרידמן</div>
+                          <div className="text-xs text-gray-500">פקיד שומה ראשי</div>
                         </div>
                       </div>
                     </div>
@@ -185,63 +190,9 @@ export const PrintHistoryPage: React.FC<PrintHistoryPageProps> = ({ onBack }) =>
             </AnimatePresence>
           </div>
         </div>
+      </main>
 
-        {/* Current Sticker Details */}
-        <motion.div
-          key={currentSticker.id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-8 bg-slate-800/50 backdrop-blur-md rounded-2xl p-6 border border-slate-700 max-w-lg w-full"
-        >
-          <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <Printer className="w-5 h-5 text-green-500" />
-            פרטי הדפסה
-          </h3>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="text-slate-400">מספר הזמנה:</span>
-              <p className="text-white font-bold">{currentSticker.orderNumber}</p>
-            </div>
-            <div>
-              <span className="text-slate-400">לקוח:</span>
-              <p className="text-white font-bold">{currentSticker.customerName}</p>
-            </div>
-            <div>
-              <span className="text-slate-400">תאריך הדפסה:</span>
-              <p className="text-white font-bold">{currentSticker.date}</p>
-            </div>
-            <div>
-              <span className="text-slate-400">גודל מדבקה:</span>
-              <p className="text-white font-bold">{currentSticker.size} ס״מ</p>
-            </div>
-          </div>
-          <div className="mt-4 flex gap-3">
-            <button className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold transition-all">
-              <Printer className="w-4 h-4" />
-              הדפס שוב
-            </button>
-            <button className="flex items-center justify-center gap-2 bg-slate-700 hover:bg-slate-600 text-white py-3 px-4 rounded-xl font-bold transition-all">
-              <Download className="w-4 h-4" />
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Pagination Dots */}
-        <div className="mt-6 flex items-center gap-2">
-          {dummyStickers.slice(0, 10).map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                index === currentIndex ? 'bg-green-500 w-6' : 'bg-slate-600 hover:bg-slate-500'
-              }`}
-            />
-          ))}
-          {dummyStickers.length > 10 && (
-            <span className="text-slate-500 text-xs mr-2">+{dummyStickers.length - 10}</span>
-          )}
-        </div>
-      </div>
+      <Footer />
     </div>
   );
 };
