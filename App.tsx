@@ -51,7 +51,8 @@ import {
   Code,
   Copy,
   Download,
-  Eraser
+  Eraser,
+  History
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StickerElement, StickerConfig, ElementType } from './types';
@@ -80,9 +81,14 @@ const COLORS = [
   '#000000', '#ffffff', '#ef4444', '#f97316', '#f59e0b', '#10b981', '#3b82f6', '#6366f1', '#a855f7'
 ];
 
-type SizePreset = '10x10' | '10x15' | '15x15' | '5x10' | '20x15' | 'custom';
+type SizePreset = '10x10' | '10x15';
 
-const App: React.FC = () => {
+interface AppProps {
+  onLogout?: () => void;
+  onGoToHistory?: () => void;
+}
+
+const App: React.FC<AppProps> = ({ onLogout, onGoToHistory }) => {
   const [elements, setElements] = useState<StickerElement[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [config, setConfig] = useState<StickerConfig>(INITIAL_CONFIG);
@@ -412,9 +418,6 @@ ${elementsHTML}
     setSizePreset(preset);
     if (preset === '10x10') setConfig(prev => ({ ...prev, width: 400, height: 400 }));
     else if (preset === '10x15') setConfig(prev => ({ ...prev, width: 400, height: 600 }));
-    else if (preset === '15x15') setConfig(prev => ({ ...prev, width: 600, height: 600 }));
-    else if (preset === '5x10') setConfig(prev => ({ ...prev, width: 400, height: 200 }));
-    else if (preset === '20x15') setConfig(prev => ({ ...prev, width: 800, height: 600 }));
     setTimeout(fitToScreen, 50);
   };
 
@@ -514,26 +517,14 @@ ${elementsHTML}
           </div>
           <div className="space-y-6">
             <section>
-              <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">גודל מדבקה</h2>
+              <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">גודל מדבקה (ס״מ)</h2>
               <div className="grid grid-cols-2 gap-2 mb-3">
-                {['5x10', '10x10', '10x15', '15x15', '20x15', 'custom'].map((id) => (
+                {['10x10', '10x15'].map((id) => (
                   <button key={id} onClick={() => handlePresetChange(id as SizePreset)} className={`p-3 rounded-xl transition-all border text-xs font-bold ${sizePreset === id ? 'bg-green-600 border-green-600 text-white shadow-md' : 'bg-white border-slate-100 hover:border-green-400 text-slate-600 dark:bg-slate-800 dark:border-slate-700'}`}>
-                    {id === 'custom' ? 'מותאם אישית' : id.replace('x', ' × ')}
+                    {id.replace('x', ' × ')} ס״מ
                   </button>
                 ))}
               </div>
-              {sizePreset === 'custom' && (
-                <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
-                  <div>
-                    <label className="block text-[10px] text-slate-400 font-bold mb-1">רוחב (PX)</label>
-                    <input type="number" value={config.width} onChange={(e) => setConfig(prev => ({...prev, width: Number(e.target.value)}))} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg p-2 text-xs font-bold outline-none focus:border-green-500" />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-slate-400 font-bold mb-1">גובה (PX)</label>
-                    <input type="number" value={config.height} onChange={(e) => setConfig(prev => ({...prev, height: Number(e.target.value)}))} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg p-2 text-xs font-bold outline-none focus:border-green-500" />
-                  </div>
-                </div>
-              )}
             </section>
             <section>
               <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">הוספה מהירה</h2>
@@ -631,8 +622,9 @@ ${elementsHTML}
                            <div className={`w-8 h-4 rounded-full transition-all relative ${isDarkMode ? 'bg-green-600' : 'bg-slate-200'}`} />
                         </button>
                         <button onClick={() => setLanguage(l => l === 'he' ? 'en' : 'he')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm font-bold text-slate-600 dark:text-slate-300"><Languages className="w-4 h-4" /> שפה ({language === 'he' ? 'HEB' : 'ENG'})</button>
+                        <button onClick={() => { setIsProfileOpen(false); onGoToHistory?.(); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm font-bold text-slate-600 dark:text-slate-300" data-testid="history-button"><History className="w-4 h-4" /> היסטוריית הדפסות</button>
                         <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
-                        <button className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-all text-sm font-bold text-rose-500"><LogOut className="w-4 h-4" /> התנתקות</button>
+                        <button onClick={() => onLogout?.()} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-all text-sm font-bold text-rose-500" data-testid="logout-button"><LogOut className="w-4 h-4" /> התנתקות</button>
                      </div>
                    </motion.div>
                  )}
